@@ -1,0 +1,24 @@
+name: SonarQube Cloud
+on:
+ push:
+  branches: [main]
+ pull_request:
+  types: [opened, synchronize, reopened]
+
+permissions:
+ contents: read
+ pull-requests: read
+
+jobs:
+ sonar:
+  name: Análisis SAST
+  runs-on: ubuntu-latest
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0 # historial completo para un análisis más preciso
+    - name: SonarQube Cloud Scan
+      uses: SonarSource/sonarqube-scan-action@v5
+      env:
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        SONAR_HOST_URL: https://sonarcloud.io

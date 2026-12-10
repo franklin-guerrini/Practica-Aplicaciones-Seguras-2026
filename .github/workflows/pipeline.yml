@@ -1,0 +1,24 @@
+name: Pipeline seguro
+on:
+ push:
+  branches: [main]
+ pull_request:
+  
+
+permissions:
+ contents: read
+ 
+
+jobs:
+ sast:
+    runs-on: ubuntu-latest
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0 # historial completo para un análisis más preciso
+    - uses: SonarSource/sonarqube-scan-action@v5
+      env:
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        SONAR_HOST_URL: https://sonarcloud.io
+      with:
+        args: -Dsonar.qualitygate.wait=true

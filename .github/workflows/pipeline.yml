@@ -52,7 +52,7 @@ jobs:
         aquasec/trivy:0.57.1 image --exit-code 1 \
         --severity CRITICAL,HIGH --ignore-unfixed app:${{ github.sha }}
         - run: docker save app:${{ github.sha }} -o imagen.tar
-        - uses: actions/upload-artifact@v4
+        - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
         name: imagen
         path: imagen.tar
@@ -74,13 +74,13 @@ jobs:
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" >> "$GITHUB_ENV"
       - run: docker load -i imagen.tar
       - run: docker tag app:${{ github.sha }} "$IMAGE"
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - run: docker push "$IMAGE"
-      - uses: anchore/sbom-action@v0
+      - uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610
         with:
           image: ${{ env.IMAGE }}
           format: spdx-json

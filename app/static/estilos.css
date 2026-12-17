@@ -1,0 +1,9 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #0b1220; color: #e2e8f0; }
+main { max-width: 640px; margin: 3rem auto; padding: 0 1.5rem; }
+h1 { margin: 0.25rem 0 0.5rem; color: #fff; }
+.etiqueta { color: #22d3ee; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+ol { list-style: none; padding: 0; }
+li { padding: 0.6rem 0.8rem; margin: 0.4rem 0; border: 1px solid #1e293b; border-radius: 8px; background: #111a2e; }
+.num { color: #a78bfa; font-family: ui-monospace, monospace; margin-right: 0.5rem; }
+.version { color: #94a3b8; font-size: 0.9rem; }
+a { color: #22d3ee; }

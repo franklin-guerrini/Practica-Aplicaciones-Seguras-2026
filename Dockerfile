@@ -9,4 +9,6 @@ USER app
 ARG APP_VERSION=local
 ENV APP_VERSION=$APP_VERSION
 EXPOSE 8000
+# Render agrega un proxy delante: la IP real es la última de X-Forwarded-For (ver app.main.ip_cliente)
+ENV PROXY_HOPS=1
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

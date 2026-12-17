@@ -1,0 +1,64 @@
+name: Monitoreo
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"          # cada 6 horas (hora UTC)
+  workflow_dispatch:               # botón "Run workflow"
+
+permissions:
+  contents: read
+
+jobs:
+  disponibilidad:
+    runs-on: ubuntu-latest
+    steps:
+      - name: La aplicación responde
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          curl -fsS --max-time 30 --retry 4 --retry-delay 20 \
+            --retry-all-errors "$APP_URL/health"
+
+  cabeceras:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cabeceras de seguridad presentes
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          H=$(curl -sS --retry 4 --retry-delay 20 --retry-all-errors \
+                -D - -o /dev/null "$APP_URL/")
+          falta=0
+          for c in content-security-policy x-content-type-options \
+                   x-frame-options strict-transport-security x-request-id; do
+            grep -qi "^$c:" <<< "$H" || { echo "Falta: $c"; falta=1; }
+          done
+          exit $falta
+
+  incidentes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Eventos de seguridad desde el último arranque
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+        run: |
+          if [ -z "$METRICS_TOKEN" ]; then echo "Configura el secreto METRICS_TOKEN"; exit 1; fi
+          M=$(curl -fsS --retry 4 --retry-delay 20 --retry-all-errors \
+                -H "Authorization: Bearer $METRICS_TOKEN" "$APP_URL/metricas")
+          echo "$M" | jq .
+          alerta=0
+          for e in login_bloqueado entrada_sospechosa limite_excedido error_servidor; do
+            n=$(echo "$M" | jq -r --arg e "$e" '.[$e] // 0')
+            if [ "$n" -gt 0 ]; then echo "::warning::$e = $n"; alerta=1; fi
+          done
+          exit $alerta
+
+  reescaneo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trivy sobre la imagen en producción
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:produccion"
+          docker run --rm aquasec/trivy:0.77.0 image --exit-code 1 \
+            --severity CRITICAL,HIGH --ignore-unfixed "$IMAGE"

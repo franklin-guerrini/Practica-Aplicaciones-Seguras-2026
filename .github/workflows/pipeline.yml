@@ -20,7 +20,8 @@ jobs:
       # Las pruebas generan coverage.xml para que SonarCloud mida la cobertura del código nuevo
       - name: Pruebas con cobertura
         run: |
-          pip install -r requirements.txt pytest-cov==7.1.0
+          # Versiones fijadas con hash y solo ruedas precompiladas: no se ejecutan scripts de instalación
+          pip install --only-binary :all: --require-hashes -r requirements-ci.txt
           python -m pytest -q --cov=app --cov-report=xml
       - uses: SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703
         env:

@@ -7,4 +7,4 @@ COPY . .
 RUN useradd --system --uid 10001 app
 USER app
 EXPOSE 8000
-CMD ["python", "app.py"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

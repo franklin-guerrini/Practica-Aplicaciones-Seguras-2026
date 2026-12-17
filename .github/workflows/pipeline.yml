@@ -94,3 +94,7 @@ jobs:
           image: ${{ env.IMAGE }}
           format: spdx-json
           artifact-name: sbom.spdx.json
+      - name: Marcar la imagen en producción
+        run: |
+          docker tag "$IMAGE" "${IMAGE%:*}:produccion"
+          docker push "${IMAGE%:*}:produccion"

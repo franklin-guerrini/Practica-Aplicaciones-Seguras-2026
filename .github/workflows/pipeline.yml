@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: docker build -t app:${{ github.sha }} .
+      - run: docker build --build-arg APP_VERSION=${{ github.sha }} -t app:${{ github.sha }} .
       - name: Escanear con Trivy
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \

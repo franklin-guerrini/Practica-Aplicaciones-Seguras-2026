@@ -14,6 +14,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      # Las pruebas generan coverage.xml para que SonarCloud mida la cobertura del código nuevo
+      - name: Pruebas con cobertura
+        run: |
+          pip install -r requirements.txt pytest-cov==7.1.0
+          python -m pytest -q --cov=app --cov-report=xml
       - uses: SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -46,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: docker build -t app:${{ github.sha }} .
+      - run: docker build --build-arg APP_VERSION=${{ github.sha }} -t app:${{ github.sha }} .
       - name: Escanear con Trivy
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \

